@@ -74,8 +74,17 @@ Port 22 (SSH) is open. The listener list on Ubuntu (`ss -tln`) agrees: SSH liste
 
 - The detection is real: one source sent 1000 SYN probes to one host in about 0.04 s, in random port order, from one source port, and reset the connection that answered.
 - It is authorized because the source is my own Kali VM, which is listed in `network-plan.md`, and the timing matches a command I ran during this exercise.
-- Command history on Kali: <<FILL: output of `history | grep -E 'nmap|curl'`>>
-- Nmap start and end lines from the Kali terminal: <<FILL: the "Starting Nmap ... at ..." line and the "Nmap done: ... scanned in X seconds" line>>
+- Command history on Kali: **Output of `history | grep -E 'nmap|curl'`:**
+
+```text
+1994  sudo nmap -sn 192.168.50.1
+1995  sudo nmap -sn 192.168.50.77
+2001  history | grep -E 'nmap|curl'
+2004  sudo nmap -sn 192.168.50.0/24
+2005  sudo nmap -sS -p 1-1000 192.168.50.10
+2007  curl http://192.168.50.10:8080/test.txt
+```
+
 
 What would change the verdict to suspicious or malicious:
 
@@ -87,7 +96,20 @@ What would change the verdict to suspicious or malicious:
 ## Next actions
 
 1. Confirm authorization against the asset list and the command history above.
-2. Check what the host recorded about the scan on Ubuntu. A SYN scan resets before the handshake completes, so sshd may log nothing. Result: <<FILL: output of `sudo grep 192.168.50.20 /var/log/auth.log` and what it tells you>>
+2. Check what the host recorded about the scan on Ubuntu. A SYN scan resets before the handshake completes, so sshd may log nothing. Result: **Output of `sudo grep 192.168.50.20 /var/log/auth.log`:**
+
+```text
+Dec 20 07:46:20 wazuh-srv sudo: lee : TTY=tty1 ; PWD=/home/lee ; USER=root ; COMMAND=/usr/bin/grep 192.168.50.20 /var/log/auth.log
+Dec 20 07:52:21 wazuh-srv sshd[1263]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.50.20 user=lee
+Dec 20 07:52:23 wazuh-srv sshd[1263]: Failed password for lee from 192.168.50.20 port 40124 ssh2
+Dec 20 07:52:34 wazuh-srv sshd[1263]: message repeated 2 times: [ Failed password for lee from 192.168.50.20 port 40124 ssh2]
+Dec 20 07:52:36 wazuh-srv sshd[1263]: Connection closed by authenticating user lee 192.168.50.20 port 40124 [preauth]
+Dec 20 07:52:36 wazuh-srv sshd[1263]: PAM 2 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.50.20 user=lee
+Dec 20 07:52:45 wazuh-srv sshd[1265]: Accepted password for lee from 192.168.50.20 port 53088 ssh2
+Dec 20 07:52:56 wazuh-srv sshd[1321]: Received disconnect from 192.168.50.20 port 53088:11: disconnected by user
+Dec 20 07:52:56 wazuh-srv sshd[1321]: Disconnected from user lee 192.168.50.20 port 53088
+Dec 21 07:38:37 wazuh-srv sudo: lee : TTY=tty1 ; PWD=/home/lee ; USER=root ; COMMAND=/usr/bin/grep 192.168.50.20 /var/log/auth.log
+```
 3. Confirm SSH on port 22 is supposed to be reachable on this host.
 4. Detection idea, untested: alert when one source sends SYN packets to many distinct ports on one host in a short window (for example 100 ports in 10 seconds), grouped by source IP. The threshold is a starting point and needs tuning against normal traffic.
 5. Week 3 of the plan: repeat this scan with Suricata running and check whether it raises an alert.

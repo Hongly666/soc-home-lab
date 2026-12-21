@@ -19,7 +19,7 @@ An isolated defensive lab on a single laptop. An attacker VM and a target VM sit
 | CPU / RAM | Intel i9 / 32 GB |
 | Storage | Two 512 GB NVMe drives. C: for Windows and daily use, D: for lab VMs, ISOs and captures |
 | Host OS | Windows 11 |
-| Hypervisor | VMware Workstation Pro <<FILL: version from Help > About>> |
+| Hypervisor | VMware Workstation Pro 26.5.0.25993741 |
 | Sensor | Wireshark on the host's VMnet2 adapter |
 
 ## Network design
@@ -43,8 +43,8 @@ If the diagram does not render, see `images/lab-network.png`.
 | Machine | Role | OS | IP | Resources | Status |
 |---|---|---|---|---|---|
 | Host | Sensor and hypervisor | Windows 11 | 192.168.50.1 | n/a | Built |
-| Kali | Attacker | Kali Linux (kernel 6.18.12) | 192.168.50.20 | <<FILL: vCPU / RAM>> | Built |
-| wazuh-srv | Target now, SIEM later | Ubuntu Server 22.04.5 LTS | 192.168.50.10 | <<FILL: vCPU / RAM>>, 80 GB thin disk | Built |
+| Kali | Attacker | Kali Linux (kernel 6.18.12) | 192.168.50.20 | 4 CPU core / 4gb RAM | Built |
+| wazuh-srv | Target now, SIEM later | Ubuntu Server 22.04.5 LTS | 192.168.50.10 | 2 CPU core / 2gb RAM, 80 GB thin disk | Built |
 | Windows Server 2022 | Domain controller | Windows Server 2022 | to be assigned | planned | Month 2 |
 | Windows 11 | Endpoint | Windows 11 | to be assigned | planned | Month 2 |
 | Wazuh + Sysmon | SIEM and endpoint telemetry | on wazuh-srv | n/a | planned | Month 3 |
@@ -70,7 +70,7 @@ ISOs were checked against SHA-256 hashes. See [hashes.md](hashes.md). The ISOs t
          dhcp4: false
          addresses: [192.168.50.10/24]
    ```
-   Cloud-init kept rewriting the old generated file, so I disabled its network management and moved that file out of `/etc/netplan/` (see the troubleshooting log). <<FILL: say whether you also created /etc/cloud/cloud-init.disabled>>
+   Cloud-init kept rewriting the old generated file, so I disabled its network management and moved that file out of `/etc/netplan/` (see the troubleshooting log). `/etc/cloud/cloud-init.disabled`
 6. **Host firewall rule.** The host adapter sits in the Public profile, which blocks inbound ping. One narrow rule allows only ICMP echo from the lab subnet on that adapter (check the adapter name with `Get-NetAdapter`):
    ```powershell
    New-NetFirewallRule -DisplayName "Lab: Allow ICMPv4 Echo from VMnet2" `
