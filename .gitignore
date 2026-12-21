@@ -1,0 +1,7 @@
+*.iso
+*.pcapng
+*.vmdk
+*.vmem
+*.vmsn
+*.nvram
+*.lck/
